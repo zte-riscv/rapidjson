@@ -351,36 +351,41 @@
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////
-// RAPIDJSON_SSE2/RAPIDJSON_SSE42/RAPIDJSON_NEON/RAPIDJSON_SIMD
+// RAPIDJSON_SSE2/RAPIDJSON_SSE42/RAPIDJSON_NEON/RAPIDJSON_RVV/RAPIDJSON_SIMD
 
 /*! \def RAPIDJSON_SIMD
     \ingroup RAPIDJSON_CONFIG
-    \brief Enable SSE2/SSE4.2/Neon optimization.
+    \brief Enable SSE2/SSE4.2/Neon/RVV optimization.
 
     RapidJSON supports optimized implementations for some parsing operations
-    based on the SSE2, SSE4.2 or NEon SIMD extensions on modern Intel
-    or ARM compatible processors.
+    based on the SSE2, SSE4.2, Neon or RVV SIMD extensions on modern Intel,
+    ARM or RISC-V compatible processors.
 
-    To enable these optimizations, three different symbols can be defined;
+    To enable these optimizations, four different symbols can be defined;
     \code
     // Enable SSE2 optimization.
     #define RAPIDJSON_SSE2
 
     // Enable SSE4.2 optimization.
     #define RAPIDJSON_SSE42
-    \endcode
 
     // Enable ARM Neon optimization.
     #define RAPIDJSON_NEON
+
+    // Enable RISC-V optimization.
+    #define RAPIDJSON_RVV
     \endcode
 
     \c RAPIDJSON_SSE42 takes precedence over SSE2, if both are defined.
+
+    \c RAPIDJSON_RVV requires -march=rv64gcv, GCC >= 13 or Clang >= 17.
 
     If any of these symbols is defined, RapidJSON defines the macro
     \c RAPIDJSON_SIMD to indicate the availability of the optimized code.
 */
 #if defined(RAPIDJSON_SSE2) || defined(RAPIDJSON_SSE42) \
-    || defined(RAPIDJSON_NEON) || defined(RAPIDJSON_DOXYGEN_RUNNING)
+    || defined(RAPIDJSON_NEON) || defined(RAPIDJSON_RVV) \
+    || defined(RAPIDJSON_DOXYGEN_RUNNING)
 #define RAPIDJSON_SIMD
 #endif
 

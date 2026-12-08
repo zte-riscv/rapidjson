@@ -1234,7 +1234,7 @@ public:
             // Use thread-local storage to prevent races between threads.
             // Use static buffer and placement-new to prevent destruction, with
             // alignas() to ensure proper alignment.
-            alignas(GenericValue) thread_local static char buffer[sizeof(GenericValue)];
+            alignas(GenericValue) static char buffer[sizeof(GenericValue)];
             return *new (buffer) GenericValue();
 #elif defined(_MSC_VER) && _MSC_VER < 1900
             // There's no way to solve both thread locality and proper alignment
@@ -2475,6 +2475,13 @@ private:
         const Ch* const str1 = GetString();
         const Ch* const str2 = rhs.GetString();
         if(str1 == str2) { return true; } // fast path for constant string
+
+        // reject most mismatches before memcmp
+        if (len1 >= 2) {
+            if (str1[0] != str2[0] || str1[1] != str2[1]) {
+                return false;
+            }
+        }
 
         return (std::memcmp(str1, str2, sizeof(Ch) * len1) == 0);
     }

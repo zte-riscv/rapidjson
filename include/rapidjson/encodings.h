@@ -176,14 +176,24 @@ struct UTF8 {
     }
 
     template <typename InputStream, typename OutputStream>
-    static bool Validate(InputStream& is, OutputStream& os) {
+    static RAPIDJSON_FORCEINLINE bool Validate(InputStream& is, OutputStream& os) {
 #define RAPIDJSON_COPY() if (c != '\0') os.Put(c = is.Take())
 #define RAPIDJSON_TRANS(mask) result &= ((GetRange(static_cast<unsigned char>(c)) & mask) != 0)
 #define RAPIDJSON_TAIL() RAPIDJSON_COPY(); RAPIDJSON_TRANS(0x70)
         Ch c = static_cast<Ch>(-1);
         RAPIDJSON_COPY();
+#if defined(__riscv)
+        // bit-7 test via andi instead of slliw/sraiw sign-extend pair; the result
+        // register is dead on both successors (overwritten by RAPIDJSON_TAIL).
+        // size_t output: a 32-bit output type would force a trailing sext.w on RV64.
+        size_t bit7;
+        __asm__ ("andi %0, %1, 0x80" : "=r"(bit7) : "r"(c));
+        if (bit7 == 0)
+            return true;
+#else
         if (!(c & 0x80))
             return true;
+#endif
 
         bool result = true;
         switch (GetRange(static_cast<unsigned char>(c))) {
